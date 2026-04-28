@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flashr">
+<link rel="manifest" href="manifest.json">
+<title>Flashr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" async></script>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --bg2: #181818;
+  --bg3: #222;
+  --bg4: #2a2a2a;
+  --border: #333;
+  --border2: #444;
+  --text: #f0ede8;
+  --text2: #999;
+  --text3: #666;
+  --accent: #e8c547;
+  --accent2: #c9a82e;
+  --green: #4ade80;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --orange: #fb923c;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100%;
+  overflow-x: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+}
+/* ---- LAYOUT ---- */
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.screen { display: none; flex-direction: column; min-height: 100vh; }
+.screen.active { display: flex; }
+/* ---- TOP NAV ---- */
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  background: var(--bg); position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+.logo span { color: var(--text); }
+.nav-actions { display: flex; gap: 8px; }
+/* ---- BUTTONS ---- */
+.btn {
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer;
+  transition: var(--transition); display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--accent); color: #0f0f0f; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-danger { background: transparent; color: var(--red); border: 1px solid #f8717140; }
+.btn-danger:hover { background: #f8717115; }
+.btn-lg { padding: 12px 28px; font-size: 15px; border-radius: var(--radius); }
+.btn-icon { padding: 8px; border-radius: 8px; aspect-ratio: 1; justify-content: center; font-size: 16px; }
+/* ---- HOME SCREEN ---- */
+#home { padding: 0; }
+.home-hero {
+  padding: 40px 24px 24px;
+  background: linear-gradient(135deg, #181818 0%, #111 100%);
+  border-bottom: 1px solid var(--border);
+}
+.home-hero h1 { font-family: var(--font-display); font-size: clamp(28px, 6vw, 42px); font-weight: 800; line-height: 1.1; margin-bottom: 8px; }
+.home-hero h1 em { color: var(--accent); font-style: normal; }
+.home-hero p { color: var(--text2); font-size: 14px; max-width: 360px; }
+.stats-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px; background: var(--border); border-top: 1px solid var(--border);
+}
+.stat-box {
+  background: var(--bg2); padding: 16px;
+  text-align: center;
+}
+.stat-val { font-family: var(--font-display); font-size: 26px; font-weight: 800; color: var(--accent); }
+.stat-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 20px 12px; border-bottom: 1px solid var(--border);
+}
+.section-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--text3); }
+.deck-list { flex: 1; }
+.deck-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: var(--transition);
+  position: relative;
+}
+.deck-item:hover { background: var(--bg2); }
+.deck-color { width: 4px; height: 48px; border-radius: 4px; flex-shrink: 0; }
+.deck-info { flex: 1; min-width: 0; }
+.deck-name { font-weight: 500; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck-meta { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.deck-progress-bar { height: 3px; background: var(--bg4); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.deck-progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+.deck-actions { display: flex; gap: 6px; opacity: 0; transition: var(--transition); }
+.deck-item:hover .deck-actions { opacity: 1; }
+.deck-act-btn {
+  padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); font-size: 12px;
+  cursor: pointer; font-family: var(--font-body); transition: var(--transition);
+}
+.deck-act-btn:hover { color: var(--text); background: var(--bg4); }
+.deck-act-btn.del:hover { color: var(--red); border-color: var(--red); }
+.empty-state {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 60px 24px; text-align: center; gap: 12px;
+}
+.empty-icon { font-size: 48px; opacity: .3; }
+.empty-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text2); }
+.empty-desc { font-size: 13px; color: var(--text3); max-width: 280px; }
+/* ---- MODAL ---- */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.75); z-index: 200; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 28px; width: 100%; max-width: 480px;
+  max-height: 90vh; overflow-y: auto;
+  animation: slideUp .2s ease;
+}
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } }
+.modal h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; display: block; margin-bottom: 6px; }
+.form-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 10px 14px; color: var(--text);
+  font-family: var(--font-body); font-size: 14px; transition: var(--transition);
+}
+.form-input:focus { outline: none; border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+.form-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.color-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.color-swatch {
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: var(--transition);
+}
+.color-swatch.selected { border-color: var(--text); transform: scale(1.15); }
+/* CSV import */
+.csv-drop {
+  border: 2px dashed var(--border2); border-radius: var(--radius);
+  padding: 32px 20px; text-align: center; cursor: pointer;
+  transition: var(--transition); margin-bottom: 12px;
+}
+.csv-drop:hover, .csv-drop.drag { border-color: var(--accent); background: rgba(232,197,71,.05); }
+.csv-drop-icon { font-size: 32px; margin-bottom: 8px; opacity: .6; }
+.csv-drop p { font-size: 13px; color: var(--text2); }
+.csv-drop small { font-size: 11px; color: var(--text3); }
+.csv-preview { background: var(--bg3); border-radius: 8px; padding: 12px; font-size: 12px; color: var(--text2); font-family: var(--font-mono); white-space: pre-wrap; max-height: 140px; overflow-y: auto; }
+/* ---- DECK SCREEN ---- */
+#deck-screen { padding: 0; }
+.deck-header {
+  padding: 20px; border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+}
+.deck-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.back-btn {
+  padding: 6px 10px; border-radius: 8px; background: var(--bg3);
+  border: 1px solid var(--border); color: var(--text2); cursor: pointer;
+  font-family: var(--font-body); font-size: 13px; display: flex; align-items: center; gap: 4px;
+  transition: var(--transition);
+}
+.back-btn:hover { color: var(--text); }
+.deck-header-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; flex: 1; }
+.mode-tabs { display: flex; gap: 0; background: var(--bg3); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+.mode-tab {
+  flex: 1; text-align: center; padding: 8px; border-radius: 7px;
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: var(--transition);
+  color: var(--text3); border: none; background: none; font-family: var(--font-body);
+}
+.mode-tab.active { background: var(--bg); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.deck-stats-row { display: flex; gap: 16px; }
+.mini-stat { text-align: center; }
+.mini-stat-val { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.mini-stat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; }
+/* ---- FLIP MODE ---- */
+#flip-mode { flex: 1; display: flex; flex-direction: column; }
+.flip-progress-wrap { padding: 16px 20px 0; }
+.flip-progress-bar { height: 4px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.flip-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+.flip-counter { font-size: 12px; color: var(--text3); text-align: right; margin-top: 6px; }
+.card-area {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 24px 20px; perspective: 1200px;
+}
+.card-flipper {
+  width: 100%; max-width: 500px;
+  position: relative;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+}
+.card-flipper.flipped { transform: rotateY(180deg); }
+.card-face {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 36px 28px;
+  min-height: 240px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.card-face-back {
+  position: absolute; inset: 0;
+  background: var(--bg2); border: 1px solid var(--accent);
+  border-radius: var(--radius-lg); padding: 36px 28px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+.card-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .15em;
+  font-weight: 600; color: var(--text3); margin-bottom: 16px;
+}
+.card-face-back .card-label { color: var(--accent); }
+.card-content { font-size: clamp(16px, 4vw, 22px); font-weight: 400; line-height: 1.5; }
+.card-hint { font-size: 12px; color: var(--text3); margin-top: 20px; }
+.rating-row {
+  display: flex; gap: 10px; padding: 16px 20px 24px;
+  justify-content: center;
+}
+.rating-btn {
+  flex: 1; max-width: 130px; padding: 12px;
+  border-radius: var(--radius); border: 1px solid transparent;
+  font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: var(--transition); text-align: center;
+}
+.rating-btn-hard { background: rgba(248,113,113,.1); color: var(--red); border-color: rgba(248,113,113,.3); }
+.rating-btn-hard:hover { background: rgba(248,113,113,.2); }
+.rating-btn-ok { background: rgba(96,165,250,.1); color: var(--blue); border-color: rgba(96,165,250,.3); }
+.rating-btn-ok:hover { background: rgba(96,165,250,.2); }
+.rating-btn-easy { background: rgba(74,222,128,.1); color: var(--green); border-color: rgba(74,222,128,.3); }
+.rating-btn-easy:hover { background: rgba(74,222,128,.2); }
+/* ---- QUIZ MODE ---- */
+#quiz-mode { flex: 1; display: flex; flex-direction: column; }
+.quiz-wrap { flex: 1; padding: 24px 20px; display: flex; flex-direction: column; gap: 20px; }
+.quiz-question-card {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius-lg); padding: 28px;
+  font-size: clamp(16px, 4vw, 20px); line-height: 1.5; text-align: center;
+}
+.quiz-input-wrap { display: flex; flex-direction: column; gap: 10px; }
+.quiz-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 14px 18px;
+  color: var(--text); font-family: var(--font-body); font-size: 16px;
+  transition: var(--transition); text-align: center;
+}
+.quiz-input:focus { outline: none; border-color: var(--accent); }
+.quiz-input.correct { border-color: var(--green); background: rgba(74,222,128,.08); }
+.quiz-input.wrong { border-color: var(--red); background: rgba(248,113,113,.08); }
+.quiz-submit { align-self: center; }
+.quiz-feedback {
+  padding: 16px; border-radius: var(--radius); text-align: center;
+  font-size: 14px; font-weight: 500;
+}
+.quiz-feedback.correct { background: rgba(74,222,128,.1); color: var(--green); border: 1px solid rgba(74,222,128,.3); }
+.quiz-feedback.wrong { background: rgba(248,113,113,.1); color: var(--red); border: 1px solid rgba(248,113,113,.3); }
+.quiz-choices { display: flex; flex-direction: column; gap: 8px; }
+.quiz-choice {
+  padding: 14px 18px; border-radius: var(--radius);
+  border: 1px solid var(--border2); background: var(--bg3);
+  cursor: pointer; font-family: var(--font-body); font-size: 14px;
+  color: var(--text); transition: var(--transition); text-align: left;
+}
+.quiz-choice:hover:not(.disabled) { border-color: var(--accent); background: rgba(232,197,71,.08); }
+.quiz-choice.correct { border-color: var(--green); background: rgba(74,222,128,.1); color: var(--green); }
+.quiz-choice.wrong { border-color: var(--red); background: rgba(248,113,113,.1); color: var(--red); }
+.quiz-choice.disabled { cursor: default; }
+/* ---- STATS SCREEN ---- */
+#stats-screen { padding: 0; }
+.stats-content { padding: 20px; flex: 1; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.stat-card-val { font-family: var(--font-display); font-size: 30px; font-weight: 800; }
+.stat-card-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
+.heatmap-section { margin-top: 24px; }
+.heatmap-title { font-family: var(--font-display); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text3); margin-bottom: 12px; }
+.heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.heatmap-cell {
+  aspect-ratio: 1; border-radius: 3px; background: var(--bg3);
+}
+.heat-0 { background: var(--bg3); }
+.heat-1 { background: rgba(232,197,71,.2); }
+.heat-2 { background: rgba(232,197,71,.45); }
+.heat-3 { background: rgba(232,197,71,.7); }
+.heat-4 { background: var(--accent); }
+/* ---- CARDS LIST ---- */
+#cards-screen { padding: 0; }
+.cards-toolbar { display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.search-input {
+  flex: 1; min-width: 160px; background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 12px; color: var(--text);
+  font-family: var(--font-body); font-size: 13px;
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+.card-row {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+.card-row:hover { background: var(--bg2); }
+.card-row-front { flex: 1; font-size: 14px; font-weight: 500; }
+.card-row-back { flex: 1; font-size: 13px; color: var(--text2); }
+.card-row-tag {
+  font-size: 10px; padding: 2px 7px; border-radius: 20px;
+  white-space: nowrap;
+}
+.tag-new { background: rgba(96,165,250,.15); color: var(--blue); }
+.tag-learning { background: rgba(251,146,60,.15); color: var(--orange); }
+.tag-review { background: rgba(74,222,128,.15); color: var(--green); }
+.card-del-btn {
+  padding: 4px 8px; border-radius: 6px; border: 1px solid transparent;
+  background: none; color: var(--text3); cursor: pointer; font-size: 13px;
+  opacity: 0; transition: var(--transition); font-family: var(--font-body);
+}
+.card-row:hover .card-del-btn { opacity: 1; }
+.card-del-btn:hover { color: var(--red); border-color: rgba(248,113,113,.4); }
+/* ---- SESSION COMPLETE ---- */
+.session-done {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 40px 24px; text-align: center; gap: 16px;
+}
+.done-icon { font-size: 56px; }
+.done-title { font-family: var(--font-display); font-size: 28px; font-weight: 800; }
+.done-subtitle { color: var(--text2); font-size: 15px; }
+.done-stats { display: flex; gap: 24px; margin: 8px 0; }
+.done-stat { text-align: center; }
+.done-stat-val { font-family: var(--font-display); font-size: 32px; font-weight: 800; }
+.done-stat-lbl { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; }
+/* ---- CARD CONTENT RENDERING ---- */
+.card-content code { font-family: var(--font-mono); background: var(--bg3); padding: 2px 6px; border-radius: 4px; font-size: .9em; }
+.card-content pre { background: var(--bg3); padding: 14px; border-radius: 8px; text-align: left; font-family: var(--font-mono); font-size: 13px; overflow-x: auto; margin: 8px 0; }
+.card-content img { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+.card-content strong { color: var(--accent); }
+/* ---- MISC ---- */
+.pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.pill-accent { background: rgba(232,197,71,.15); color: var(--accent); }
+@keyframes pop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+.pop { animation: pop .25s ease; }
+@media (max-width: 400px) {
+  .rating-row { gap: 6px; }
+  .rating-btn { padding: 10px 6px; font-size: 12px; }
+  .deck-actions { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+  <div class="topnav">
+    <div class="logo">Flash<span>r</span></div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="showStats()">📊 Stats</button>
+      <button class="btn btn-primary" onclick="openNewDeck()">+ Deck</button>
+    </div>
+  </div>
+  <div class="home-hero">
+    <h1>Study <em>smarter,</em><br>not harder.</h1>
+    <p>Spaced repetition. CSV import. All your content types. Built for thousands of cards.</p>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-box"><div class="stat-val" id="home-total-cards">0</div><div class="stat-lbl">Total Cards</div></div>
+    <div class="stat-box"><div class="stat-val" id="home-due-today">0</div><div class="stat-lbl">Due Today</div></div>
+    <div class="stat-box"><div class="stat-val" id="home-streak">0</div><div class="stat-lbl">Day Streak 🔥</div></div>
+  </div>
+  <div class="section-header">
+    <div class="section-title">Your Decks</div>
+    <button class="btn btn-ghost" style="font-size:12px; padding:6px 12px;" onclick="openImportCSV()">⬆ Import CSV</button>
+  </div>
+  <div class="deck-list" id="deck-list">
+    <div class="empty-state" id="empty-decks">
+      <div class="empty-icon">📚</div>
+      <div class="empty-title">No decks yet</div>
+      <div class="empty-desc">Create your first deck or import a CSV file to get started.</div>
+      <button class="btn btn-primary btn-lg" style="margin-top:8px;" onclick="openNewDeck()">Create a deck</button>
+    </div>
+  </div>
+</div>
+
+<!-- DECK SCREEN -->
+<div class="screen" id="deck-screen">
+  <div class="deck-header">
+    <div class="deck-header-top">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="deck-header-title" id="deck-title">Deck</div>
+      <button class="btn btn-ghost btn-icon" onclick="showCardsList()" title="View all cards">📋</button>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-flip" onclick="setMode('flip')">🃏 Flip</button>
+      <button class="mode-tab" id="tab-quiz" onclick="setMode('quiz')">✏️ Quiz</button>
+    </div>
+    <div class="deck-stats-row">
+      <div class="mini-stat"><div class="mini-stat-val" id="ds-total">0</div><div class="mini-stat-lbl">Total</div></div>
+      <div class="mini-stat"><div class="mini-stat-val" style="color:var(--blue)" id="ds-new">0</div><div class="mini-stat-lbl">New</div></div>
+      <div class="mini-stat"><div class="mini-stat-val" style="color:var(--orange)" id="ds-learning">0</div><div class="mini-stat-lbl">Learning</div></div>
+      <div class="mini-stat"><div class="mini-stat-val" style="color:var(--green)" id="ds-due">0</div><div class="mini-stat-lbl">Due</div></div>
+    </div>
+  </div>
+
+  <!-- FLIP MODE -->
+  <div id="flip-mode">
+    <div class="flip-progress-wrap">
+      <div class="flip-progress-bar"><div class="flip-progress-fill" id="flip-progress" style="width:0%"></div></div>
+      <div class="flip-counter" id="flip-counter">0 / 0</div>
+    </div>
+    <div class="card-area" onclick="flipCard()">
+      <div class="card-flipper" id="card-flipper">
+        <div class="card-face">
+          <div class="card-label">Question</div>
+          <div class="card-content" id="card-front-content"></div>
+          <div class="card-hint">Tap to reveal answer</div>
+        </div>
+        <div class="card-face-back">
+          <div class="card-label">Answer</div>
+          <div class="card-content" id="card-back-content"></div>
+        </div>
+      </div>
+    </div>
+    <div class="rating-row" id="rating-row" style="display:none;">
+      <button class="rating-btn rating-btn-hard" onclick="rateCard(1)">😓 Hard</button>
+      <button class="rating-btn rating-btn-ok" onclick="rateCard(3)">🤔 OK</button>
+      <button class="rating-btn rating-btn-easy" onclick="rateCard(5)">😎 Easy</button>
+    </div>
+    <div id="flip-done" class="session-done" style="display:none;">
+      <div class="done-icon">🎉</div>
+      <div class="done-title">Session complete!</div>
+      <div class="done-subtitle">Great work on this deck.</div>
+      <div class="done-stats">
+        <div class="done-stat"><div class="done-stat-val" id="done-hard" style="color:var(--red)">0</div><div class="done-stat-lbl">Hard</div></div>
+        <div class="done-stat"><div class="done-stat-val" id="done-ok" style="color:var(--blue)">0</div><div class="done-stat-lbl">OK</div></div>
+        <div class="done-stat"><div class="done-stat-val" id="done-easy" style="color:var(--green)">0</div><div class="done-stat-lbl">Easy</div></div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="restartSession()">Study Again</button>
+      <button class="btn btn-ghost" onclick="goHome()">Back to Decks</button>
+    </div>
+  </div>
+
+  <!-- QUIZ MODE -->
+  <div id="quiz-mode" style="display:none;">
+    <div class="flip-progress-wrap">
+      <div class="flip-progress-bar"><div class="flip-progress-fill" id="quiz-progress" style="width:0%"></div></div>
+      <div class="flip-counter" id="quiz-counter">0 / 0</div>
+    </div>
+    <div class="quiz-wrap" id="quiz-wrap">
+      <div class="quiz-question-card" id="quiz-question"></div>
+      <div class="quiz-input-wrap" id="quiz-input-wrap">
+        <input class="quiz-input" id="quiz-input" placeholder="Type your answer…" autocomplete="off" onkeydown="if(event.key==='Enter')submitQuiz()">
+        <button class="btn btn-primary quiz-submit" onclick="submitQuiz()">Check →</button>
+      </div>
+      <div class="quiz-choices" id="quiz-choices" style="display:none;"></div>
+      <div id="quiz-feedback" style="display:none;"></div>
+      <div id="quiz-next-wrap" style="display:none; text-align:center;">
+        <button class="btn btn-ghost" onclick="nextQuiz()">Next →</button>
+      </div>
+    </div>
+    <div id="quiz-done" class="session-done" style="display:none;">
+      <div class="done-icon">🏆</div>
+      <div class="done-title">Quiz Complete!</div>
+      <div class="done-subtitle">Here's how you did:</div>
+      <div class="done-stats">
+        <div class="done-stat"><div class="done-stat-val" id="quiz-score" style="color:var(--accent)">0%</div><div class="done-stat-lbl">Score</div></div>
+        <div class="done-stat"><div class="done-stat-val" id="quiz-correct" style="color:var(--green)">0</div><div class="done-stat-lbl">Correct</div></div>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="restartQuiz()">Try Again</button>
+      <button class="btn btn-ghost" onclick="goHome()">Back to Decks</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATS SCREEN -->
+<div class="screen" id="stats-screen">
+  <div class="topnav">
+    <div class="logo">Flash<span>r</span></div>
+    <button class="back-btn" onclick="goHome()">← Back</button>
+  </div>
+  <div class="stats-content">
+    <div style="font-family:var(--font-display);font-size:22px;font-weight:800;margin-bottom:16px;">Your Progress</div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-card-val" id="s-reviewed">0</div><div class="stat-card-lbl">Cards reviewed</div></div>
+      <div class="stat-card"><div class="stat-card-val" id="s-streak">0</div><div class="stat-card-lbl">Day streak 🔥</div></div>
+      <div class="stat-card"><div class="stat-card-val" style="color:var(--green)" id="s-accuracy">0%</div><div class="stat-card-lbl">Accuracy</div></div>
+      <div class="stat-card"><div class="stat-card-val" id="s-decks">0</div><div class="stat-card-lbl">Decks</div></div>
+    </div>
+    <div class="heatmap-section">
+      <div class="heatmap-title">Activity (last 4 weeks)</div>
+      <div class="heatmap" id="heatmap"></div>
+    </div>
+    <div style="margin-top:24px;">
+      <div class="heatmap-title" style="margin-bottom:12px;">Deck breakdown</div>
+      <div id="deck-breakdown"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CARDS LIST SCREEN -->
+<div class="screen" id="cards-screen">
+  <div class="topnav">
+    <div class="logo">Flash<span>r</span></div>
+    <button class="back-btn" onclick="showScreen('deck-screen')">← Back</button>
+  </div>
+  <div class="cards-toolbar">
+    <input class="search-input" id="card-search" placeholder="Search cards…" oninput="renderCardsList()">
+    <button class="btn btn-primary" onclick="openAddCard()">+ Card</button>
+    <button class="btn btn-ghost" onclick="openImportCSV()">⬆ CSV</button>
+  </div>
+  <div id="cards-list"></div>
+</div>
+
+<!-- MODALS -->
+<!-- New Deck Modal -->
+<div class="modal-overlay" id="modal-new-deck">
+  <div class="modal">
+    <h2>New Deck</h2>
+    <div class="form-group">
+      <label class="form-label">Deck name</label>
+      <input class="form-input" id="new-deck-name" placeholder="e.g. Spanish Vocab" maxlength="60" onkeydown="if(event.key==='Enter')createDeck()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Color</label>
+      <div class="color-picker" id="deck-color-picker"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-new-deck')">Cancel</button>
+      <button class="btn btn-primary" onclick="createDeck()">Create Deck</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Card Modal -->
+<div class="modal-overlay" id="modal-add-card">
+  <div class="modal">
+    <h2 id="add-card-title">Add Card</h2>
+    <div class="form-group">
+      <label class="form-label">Front (question)</label>
+      <textarea class="form-input" id="card-front" rows="3" placeholder="Supports Markdown, code blocks, math (LaTeX)…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Back (answer)</label>
+      <textarea class="form-input" id="card-back" rows="3" placeholder="Answer…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tag (optional)</label>
+      <input class="form-input" id="card-tag" placeholder="e.g. verbs, chapter-1">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-card')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCard()">Save Card</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Import Modal -->
+<div class="modal-overlay" id="modal-csv">
+  <div class="modal">
+    <h2>Import CSV</h2>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Format: <code style="font-family:var(--font-mono);background:var(--bg3);padding:2px 6px;border-radius:4px;">front,back,tag(optional)</code> — one card per row. First row can be a header.</p>
+    <div id="csv-deck-select-wrap" class="form-group">
+      <label class="form-label">Import into deck</label>
+      <select class="form-input" id="csv-deck-select"></select>
+    </div>
+    <div class="csv-drop" id="csv-drop" onclick="document.getElementById('csv-file').click()" ondragover="csvDragOver(event)" ondrop="csvDrop(event)">
+      <div class="csv-drop-icon">📄</div>
+      <p>Click to choose a CSV file</p>
+      <small>or drag and drop here</small>
+    </div>
+    <input type="file" id="csv-file" accept=".csv,.txt" style="display:none" onchange="csvFileSelected(event)">
+    <div id="csv-preview-wrap" style="display:none;">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:6px;" id="csv-count-msg"></div>
+      <div class="csv-preview" id="csv-preview"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-csv')">Cancel</button>
+      <button class="btn btn-primary" id="csv-import-btn" onclick="doImportCSV()" disabled>Import</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<script>
+// ---- DATA ---- //
+const COLORS = ['#e8c547','#4ade80','#60a5fa','#f87171','#c084fc','#fb923c','#34d399','#f472b6','#a78bfa','#38bdf8'];
+let DB = load();
+
+function load() {
+  try { return JSON.parse(localStorage.getItem('flashr_db')) || defaultDB(); } catch { return defaultDB(); }
+}
+function defaultDB() {
+  return { decks: [], cards: [], stats: { reviewed: 0, correct: 0, streak: 0, lastStudy: null, activity: {} } };
+}
+function save() { localStorage.setItem('flashr_db', JSON.stringify(DB)); }
+
+// ---- SRS (SM-2 simplified) ---- //
+function getNextReview(card, rating) {
+  const now = Date.now();
+  if (!card.interval) card.interval = 1;
+  if (!card.easeFactor) card.easeFactor = 2.5;
+  if (rating < 2) {
+    card.interval = 1; card.status = 'learning';
+  } else {
+    card.easeFactor = Math.max(1.3, card.easeFactor + (0.1 - (5 - rating) * (0.08 + (5 - rating) * 0.02)));
+    card.interval = Math.round(card.interval * card.easeFactor);
+    card.status = 'review';
+  }
+  card.nextReview = now + card.interval * 86400000;
+  return card;
+}
+function isDue(card) {
+  if (card.status === 'new') return true;
+  return !card.nextReview || card.nextReview <= Date.now();
+}
+
+// ---- STATE ---- //
+let currentDeckId = null;
+let studyQueue = [];
+let studyIdx = 0;
+let isFlipped = false;
+let sessionStats = { hard: 0, ok: 0, easy: 0 };
+let quizIdx = 0;
+let quizQueue = [];
+let quizCorrect = 0;
+let selectedColor = COLORS[0];
+let csvParsed = [];
+let currentMode = 'flip';
+
+// ---- SCREENS ---- //
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goHome() { renderHome(); showScreen('home'); }
+
+// ---- HOME ---- //
+function renderHome() {
+  const cards = DB.cards;
+  const due = cards.filter(isDue).length;
+  document.getElementById('home-total-cards').textContent = cards.length;
+  document.getElementById('home-due-today').textContent = due;
+  document.getElementById('home-streak').textContent = DB.stats.streak;
+  const list = document.getElementById('deck-list');
+  const empty = document.getElementById('empty-decks');
+  if (DB.decks.length === 0) { empty.style.display = 'flex'; list.innerHTML = ''; list.appendChild(empty); return; }
+  empty.style.display = 'none';
+  list.innerHTML = '';
+  DB.decks.forEach(deck => {
+    const deckCards = cards.filter(c => c.deckId === deck.id);
+    const dueCount = deckCards.filter(isDue).length;
+    const reviewedCount = deckCards.filter(c => c.status === 'review').length;
+    const pct = deckCards.length ? Math.round(reviewedCount / deckCards.length * 100) : 0;
+    const el = document.createElement('div');
+    el.className = 'deck-item';
+    el.innerHTML = `
+      <div class="deck-color" style="background:${deck.color}"></div>
+      <div class="deck-info" onclick="openDeck('${deck.id}')">
+        <div class="deck-name">${esc(deck.name)}</div>
+        <div class="deck-meta">${deckCards.length} cards · ${dueCount} due · ${pct}% mastered</div>
+        <div class="deck-progress-bar"><div class="deck-progress-fill" style="width:${pct}%;background:${deck.color}"></div></div>
+      </div>
+      <div class="deck-actions">
+        <button class="deck-act-btn" onclick="openImportCSV('${deck.id}')">CSV</button>
+        <button class="deck-act-btn" onclick="openAddCardForDeck('${deck.id}')">+ Card</button>
+        <button class="deck-act-btn del" onclick="deleteDeck('${deck.id}')">Delete</button>
+      </div>`;
+    list.appendChild(el);
+  });
+}
+
+// ---- DECK ACTIONS ---- //
+function openNewDeck() {
+  selectedColor = COLORS[0];
+  renderColorPicker();
+  document.getElementById('new-deck-name').value = '';
+  openModal('modal-new-deck');
+  setTimeout(() => document.getElementById('new-deck-name').focus(), 100);
+}
+function renderColorPicker() {
+  const wrap = document.getElementById('deck-color-picker');
+  wrap.innerHTML = '';
+  COLORS.forEach(c => {
+    const sw = document.createElement('div');
+    sw.className = 'color-swatch' + (c === selectedColor ? ' selected' : '');
+    sw.style.background = c;
+    sw.onclick = () => { selectedColor = c; renderColorPicker(); };
+    wrap.appendChild(sw);
+  });
+}
+function createDeck() {
+  const name = document.getElementById('new-deck-name').value.trim();
+  if (!name) return;
+  const deck = { id: uid(), name, color: selectedColor, created: Date.now() };
+  DB.decks.push(deck);
+  save(); closeModal('modal-new-deck'); renderHome();
+}
+function deleteDeck(id) {
+  if (!confirm('Delete this deck and all its cards?')) return;
+  DB.decks = DB.decks.filter(d => d.id !== id);
+  DB.cards = DB.cards.filter(c => c.deckId !== id);
+  save(); renderHome();
+}
+
+// ---- OPEN DECK ---- //
+function openDeck(id) {
+  currentDeckId = id;
+  const deck = DB.decks.find(d => d.id === id);
+  document.getElementById('deck-title').textContent = deck.name;
+  updateDeckStats();
+  setMode('flip');
+  showScreen('deck-screen');
+  buildStudyQueue();
+  loadFlipCard();
+}
+function updateDeckStats() {
+  const all = DB.cards.filter(c => c.deckId === currentDeckId);
+  document.getElementById('ds-total').textContent = all.length;
+  document.getElementById('ds-new').textContent = all.filter(c => c.status === 'new').length;
+  document.getElementById('ds-learning').textContent = all.filter(c => c.status === 'learning').length;
+  document.getElementById('ds-due').textContent = all.filter(isDue).length;
+}
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('tab-flip').classList.toggle('active', m === 'flip');
+  document.getElementById('tab-quiz').classList.toggle('active', m === 'quiz');
+  document.getElementById('flip-mode').style.display = m === 'flip' ? 'flex' : 'none';
+  document.getElementById('quiz-mode').style.display = m === 'quiz' ? 'flex' : 'none';
+  if (m === 'flip') { buildStudyQueue(); loadFlipCard(); }
+  else { buildQuizQueue(); loadQuizCard(); }
+}
+
+// ---- FLIP MODE ---- //
+function buildStudyQueue() {
+  const all = DB.cards.filter(c => c.deckId === currentDeckId && isDue(c));
+  studyQueue = shuffle([...all]);
+  studyIdx = 0;
+  sessionStats = { hard: 0, ok: 0, easy: 0 };
+}
+function loadFlipCard() {
+  const done = document.getElementById('flip-done');
+  const cardArea = document.querySelector('.card-area');
+  const ratingRow = document.getElementById('rating-row');
+  const flipMode = document.getElementById('flip-mode');
+  if (studyIdx >= studyQueue.length) {
+    done.style.display = 'flex'; cardArea.style.display = 'none'; ratingRow.style.display = 'none';
+    document.getElementById('done-hard').textContent = sessionStats.hard;
+    document.getElementById('done-ok').textContent = sessionStats.ok;
+    document.getElementById('done-easy').textContent = sessionStats.easy;
+    updateStreak();
+    return;
+  }
+  done.style.display = 'none'; cardArea.style.display = 'flex'; ratingRow.style.display = 'none';
+  const card = studyQueue[studyIdx];
+  const flipper = document.getElementById('card-flipper');
+  flipper.classList.remove('flipped');
+  isFlipped = false;
+  document.getElementById('card-front-content').innerHTML = renderContent(card.front);
+  document.getElementById('card-back-content').innerHTML = renderContent(card.back);
+  const pct = studyQueue.length ? Math.round(studyIdx / studyQueue.length * 100) : 100;
+  document.getElementById('flip-progress').style.width = pct + '%';
+  document.getElementById('flip-counter').textContent = `${studyIdx + 1} / ${studyQueue.length}`;
+  if (window.MathJax) MathJax.typesetPromise();
+}
+function flipCard() {
+  if (isFlipped) return;
+  isFlipped = true;
+  document.getElementById('card-flipper').classList.add('flipped');
+  document.getElementById('rating-row').style.display = 'flex';
+}
+function rateCard(rating) {
+  const card = studyQueue[studyIdx];
+  getNextReview(card, rating);
+  if (rating === 1) sessionStats.hard++;
+  else if (rating === 3) sessionStats.ok++;
+  else sessionStats.easy++;
+  DB.stats.reviewed++;
+  if (rating >= 3) DB.stats.correct++;
+  const today = new Date().toISOString().slice(0, 10);
+  DB.stats.activity[today] = (DB.stats.activity[today] || 0) + 1;
+  const idx = DB.cards.findIndex(c => c.id === card.id);
+  if (idx >= 0) DB.cards[idx] = card;
+  save();
+  studyIdx++;
+  loadFlipCard();
+  updateDeckStats();
+}
+function restartSession() {
+  buildStudyQueue();
+  document.getElementById('flip-done').style.display = 'none';
+  document.querySelector('.card-area').style.display = 'flex';
+  loadFlipCard();
+}
+
+// ---- QUIZ MODE ---- //
+function buildQuizQueue() {
+  const all = DB.cards.filter(c => c.deckId === currentDeckId);
+  quizQueue = shuffle([...all]);
+  quizIdx = 0; quizCorrect = 0;
+}
+function loadQuizCard() {
+  const done = document.getElementById('quiz-done');
+  const wrap = document.getElementById('quiz-wrap');
+  if (quizIdx >= quizQueue.length || quizQueue.length === 0) {
+    done.style.display = 'flex'; wrap.style.display = 'none';
+    const pct = quizQueue.length ? Math.round(quizCorrect / quizQueue.length * 100) : 0;
+    document.getElementById('quiz-score').textContent = pct + '%';
+    document.getElementById('quiz-correct').textContent = quizCorrect + '/' + quizQueue.length;
+    updateStreak(); return;
+  }
+  done.style.display = 'none'; wrap.style.display = 'flex';
+  const card = quizQueue[quizIdx];
+  document.getElementById('quiz-question').innerHTML = renderContent(card.front);
+  const pct = quizQueue.length ? Math.round(quizIdx / quizQueue.length * 100) : 100;
+  document.getElementById('quiz-progress').style.width = pct + '%';
+  document.getElementById('quiz-counter').textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+  // Decide mode: if deck has >3 cards, use multiple choice sometimes
+  const useMultiple = quizQueue.length >= 4 && Math.random() > 0.4;
+  const inputWrap = document.getElementById('quiz-input-wrap');
+  const choicesWrap = document.getElementById('quiz-choices');
+  const feedback = document.getElementById('quiz-feedback');
+  const nextWrap = document.getElementById('quiz-next-wrap');
+  feedback.style.display = 'none'; nextWrap.style.display = 'none';
+  if (useMultiple) {
+    inputWrap.style.display = 'none'; choicesWrap.style.display = 'flex';
+    const others = quizQueue.filter((_, i) => i !== quizIdx);
+    const wrong = shuffle(others).slice(0, 3);
+    const opts = shuffle([card, ...wrong]);
+    choicesWrap.innerHTML = '';
+    opts.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'quiz-choice';
+      b.innerHTML = renderContent(opt.back);
+      b.onclick = () => selectChoice(b, opt.id === card.id, card.back);
+      choicesWrap.appendChild(b);
+    });
+  } else {
+    inputWrap.style.display = 'flex'; choicesWrap.style.display = 'none';
+    const inp = document.getElementById('quiz-input');
+    inp.value = ''; inp.className = 'quiz-input'; inp.focus();
+  }
+  if (window.MathJax) MathJax.typesetPromise();
+}
+function selectChoice(btn, correct, answer) {
+  document.querySelectorAll('.quiz-choice').forEach(b => { b.classList.add('disabled'); });
+  btn.classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) {
+    document.querySelectorAll('.quiz-choice').forEach(b => {
+      if (b.innerHTML === renderContent(answer)) b.classList.add('correct');
+    });
+  }
+  showQuizFeedback(correct, answer);
+}
+function submitQuiz() {
+  const inp = document.getElementById('quiz-input');
+  const card = quizQueue[quizIdx];
+  const ans = inp.value.trim().toLowerCase();
+  const correct = ans === card.back.trim().toLowerCase() ||
+    card.back.toLowerCase().includes(ans) && ans.length > 2;
+  inp.classList.add(correct ? 'correct' : 'wrong');
+  showQuizFeedback(correct, card.back);
+}
+function showQuizFeedback(correct, answer) {
+  if (correct) quizCorrect++;
+  DB.stats.reviewed++;
+  if (correct) DB.stats.correct++;
+  const today = new Date().toISOString().slice(0, 10);
+  DB.stats.activity[today] = (DB.stats.activity[today] || 0) + 1;
+  save();
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.innerHTML = correct ? '✓ Correct!' : `✗ The answer was: <strong>${esc(answer)}</strong>`;
+  document.getElementById('quiz-next-wrap').style.display = 'block';
+}
+function nextQuiz() {
+  quizIdx++;
+  document.getElementById('quiz-input').className = 'quiz-input';
+  loadQuizCard();
+  updateDeckStats();
+}
+function restartQuiz() {
+  buildQuizQueue();
+  document.getElementById('quiz-done').style.display = 'none';
+  document.getElementById('quiz-wrap').style.display = 'flex';
+  loadQuizCard();
+}
+
+// ---- CARDS LIST ---- //
+function showCardsList() {
+  renderCardsList();
+  showScreen('cards-screen');
+}
+function renderCardsList() {
+  const q = document.getElementById('card-search').value.toLowerCase();
+  const cards = DB.cards.filter(c => c.deckId === currentDeckId)
+    .filter(c => !q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q));
+  const list = document.getElementById('cards-list');
+  if (cards.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🃏</div><div class="empty-title">No cards yet</div><div class="empty-desc">Add cards manually or import a CSV file.</div></div>';
+    return;
+  }
+  list.innerHTML = cards.map(c => `
+    <div class="card-row">
+      <div class="card-row-front">${esc(c.front)}</div>
+      <div class="card-row-back">${esc(c.back)}</div>
+      <span class="card-row-tag pill tag-${c.status||'new'}">${c.status||'new'}</span>
+      <button class="card-del-btn" onclick="deleteCard('${c.id}')">✕</button>
+    </div>`).join('');
+}
+function deleteCard(id) {
+  DB.cards = DB.cards.filter(c => c.id !== id);
+  save(); renderCardsList(); updateDeckStats();
+}
+function openAddCard() {
+  document.getElementById('card-front').value = '';
+  document.getElementById('card-back').value = '';
+  document.getElementById('card-tag').value = '';
+  document.getElementById('add-card-title').textContent = 'Add Card';
+  openModal('modal-add-card');
+  setTimeout(() => document.getElementById('card-front').focus(), 100);
+}
+function openAddCardForDeck(deckId) {
+  currentDeckId = deckId;
+  openAddCard();
+}
+function saveCard() {
+  const front = document.getElementById('card-front').value.trim();
+  const back = document.getElementById('card-back').value.trim();
+  const tag = document.getElementById('card-tag').value.trim();
+  if (!front || !back) return;
+  const card = { id: uid(), deckId: currentDeckId, front, back, tag, status: 'new', created: Date.now() };
+  DB.cards.push(card);
+  save(); closeModal('modal-add-card');
+  renderCardsList(); updateDeckStats(); renderHome();
+}
+
+// ---- CSV IMPORT ---- //
+function openImportCSV(deckId) {
+  csvParsed = [];
+  document.getElementById('csv-preview-wrap').style.display = 'none';
+  document.getElementById('csv-import-btn').disabled = true;
+  document.getElementById('csv-file').value = '';
+  // Populate deck select
+  const sel = document.getElementById('csv-deck-select');
+  sel.innerHTML = DB.decks.map(d => `<option value="${d.id}" ${d.id === (deckId || currentDeckId) ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
+  if (DB.decks.length === 0) sel.innerHTML = '<option value="">No decks — create one first</option>';
+  openModal('modal-csv');
+}
+function csvDragOver(e) { e.preventDefault(); document.getElementById('csv-drop').classList.add('drag'); }
+function csvDrop(e) {
+  e.preventDefault(); document.getElementById('csv-drop').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) processCSVFile(file);
+}
+function csvFileSelected(e) { if (e.target.files[0]) processCSVFile(e.target.files[0]); }
+function processCSVFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => parseCSV(e.target.result);
+  reader.readAsText(file, 'UTF-8');
+}
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  csvParsed = [];
+  let skipped = 0;
+  lines.forEach((line, i) => {
+    const cols = parseCSVLine(line);
+    if (cols.length < 2) { skipped++; return; }
+    const front = cols[0].trim(), back = cols[1].trim(), tag = cols[2] ? cols[2].trim() : '';
+    if (!front || !back) { skipped++; return; }
+    // Skip header row if first row looks like a header
+    if (i === 0 && (front.toLowerCase() === 'front' || front.toLowerCase() === 'question')) return;
+    csvParsed.push({ front, back, tag });
+  });
+  const preview = csvParsed.slice(0, 5).map(c => `${c.front} → ${c.back}`).join('\n');
+  document.getElementById('csv-preview').textContent = preview + (csvParsed.length > 5 ? `\n…and ${csvParsed.length - 5} more` : '');
+  document.getElementById('csv-count-msg').textContent = `Found ${csvParsed.length} cards${skipped ? ` (${skipped} rows skipped)` : ''}`;
+  document.getElementById('csv-preview-wrap').style.display = 'block';
+  document.getElementById('csv-import-btn').disabled = csvParsed.length === 0;
+}
+function parseCSVLine(line) {
+  const result = []; let cur = ''; let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { if (inQ && line[i+1] === '"') { cur += '"'; i++; } else { inQ = !inQ; } }
+    else if (ch === ',' && !inQ) { result.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  result.push(cur);
+  return result;
+}
+function doImportCSV() {
+  const deckId = document.getElementById('csv-deck-select').value;
+  if (!deckId || csvParsed.length === 0) return;
+  csvParsed.forEach(c => {
+    DB.cards.push({ id: uid(), deckId, front: c.front, back: c.back, tag: c.tag, status: 'new', created: Date.now() });
+  });
+  save(); closeModal('modal-csv');
+  if (currentDeckId === deckId) { renderCardsList(); updateDeckStats(); }
+  renderHome();
+  alert(`✓ Imported ${csvParsed.length} cards!`);
+}
+
+// ---- STATS ---- //
+function showStats() {
+  const s = DB.stats;
+  document.getElementById('s-reviewed').textContent = s.reviewed || 0;
+  document.getElementById('s-streak').textContent = s.streak || 0;
+  const acc = s.reviewed ? Math.round(s.correct / s.reviewed * 100) : 0;
+  document.getElementById('s-accuracy').textContent = acc + '%';
+  document.getElementById('s-decks').textContent = DB.decks.length;
+  renderHeatmap();
+  renderDeckBreakdown();
+  showScreen('stats-screen');
+}
+function renderHeatmap() {
+  const hm = document.getElementById('heatmap');
+  hm.innerHTML = '';
+  const today = new Date();
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const v = DB.stats.activity[key] || 0;
+    const heat = v === 0 ? 0 : v < 5 ? 1 : v < 15 ? 2 : v < 30 ? 3 : 4;
+    const el = document.createElement('div');
+    el.className = `heatmap-cell heat-${heat}`;
+    el.title = `${key}: ${v} cards`;
+    hm.appendChild(el);
+  }
+}
+function renderDeckBreakdown() {
+  const wrap = document.getElementById('deck-breakdown');
+  if (DB.decks.length === 0) { wrap.innerHTML = '<div style="color:var(--text3);font-size:13px;">No decks yet.</div>'; return; }
+  wrap.innerHTML = DB.decks.map(d => {
+    const cards = DB.cards.filter(c => c.deckId === d.id);
+    const mastered = cards.filter(c => c.status === 'review').length;
+    const pct = cards.length ? Math.round(mastered / cards.length * 100) : 0;
+    return `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:13px;font-weight:500">${esc(d.name)}</span>
+        <span style="font-size:12px;color:var(--text3)">${pct}% · ${cards.length} cards</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:4px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${d.color};border-radius:4px;transition:width .5s"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function updateStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const last = DB.stats.lastStudy;
+  if (last === today) return;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const ystr = yesterday.toISOString().slice(0, 10);
+  if (last === ystr) DB.stats.streak = (DB.stats.streak || 0) + 1;
+  else DB.stats.streak = 1;
+  DB.stats.lastStudy = today;
+  save();
+}
+
+// ---- MODAL HELPERS ---- //
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ---- UTILS ---- //
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function renderContent(text) {
+  if (typeof marked !== 'undefined') return marked.parse(String(text));
+  return esc(text).replace(/\n/g, '<br>');
+}
+
+// ---- PWA SERVICE WORKER ---- //
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ---- INIT ---- //
+renderHome();
+</script>
+</body>
+</html>
